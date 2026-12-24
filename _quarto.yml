@@ -1,14 +1,9 @@
 project:
-#  title: "건설도시연구"
   type: website
   resources: 
     - CNAME
-    - "*.(png|jpg|jpeg|svg)"
-    - "*.json"
-    - "/**/*.xlsx"
-    - "/**/*.csv"
-    - "/**/*.csv.gz"
-    - "/**/*.rds.gz"
+    - "*.(png|jpg|jpeg|svg|gif)"
+    - "*.(rds.gz|rds.xz)"
 
 execute: 
   freeze: auto
@@ -16,23 +11,22 @@ execute:
 website:
   draft-mode: visible
   navbar:
-    logo: cus_title.png
-    logo-href: https://www.custudy.org
-    search: false
-#    background: primary
-#    left: 
-#      - href: index.qmd
+    logo: images/title_en.png
+    left: 
+      - href: https://www.custudy.org
+        text: Home
     right:
+      - index.qmd
 #      - href: https://news.custudy.org
 #        text: "News Letters"
 #      - href: https://pubs.custudy.org 
 #        text: "Publications"
-      - text: "Data Repository"
-        menu: 
-        - href: resources.qmd
-          text: "Public Data"
-        - href: downloads.qmd
-          text: "Data Download"
+#      - text: "Data Repository"
+#        menu: 
+#        - href: resources.qmd
+#          text: "Public Data"
+#        - href: downloads.qmd
+#          text: "Data Download"
 
   sidebar: 
     - id: home
@@ -41,16 +35,16 @@ website:
 #      contents:
 #        - href: resources.qmd
 #        - href: downloads.qmd
-    - id: data
-      contents: data_raw
-    - id: down
-      contents: data_raw
+#    - id: data
+#      contents: data_raw
+#    - id: down
+#      contents: data_raw
 
   page-footer:
     left: |
       © 2023, 2026 Construction Urban Study
-    center: |
-      [![](/cus_title_ko.png){height=20px}](https://www.custudy.org)
+#    center: |
+#      [![](/cus_title_ko.png){height=20px}](https://www.custudy.org)
     right: |
       [contact@custudy.org](mailto:contact@custudy.org)
 #    background: primary
@@ -61,13 +55,14 @@ format:
   html:
     respect-user-color-scheme: true
     theme:
-      light: cosmo
+      light: [cosmo, cus-light.scss]
       dark: [cosmo, cus-dark.scss]
+    stype: styles.css
     date-format: "YYYY년 MM월 DD일"
 
 #title-block-banner: true
 
-toc: true
-toc-depth: 1
+#toc: true
+#toc-depth: 1
 lang: ko
 language: korean.yml
