@@ -1,5 +1,6 @@
 project:
   type: website
+  execute-dir: project
   resources: 
     - CNAME
     - "*.(png|jpg|jpeg|svg|gif)"

@@ -1,0 +1,184 @@
+---
+title: 국가기본도 경계
+author: Wintree
+date: 2026-12-15
+categories:
+    - GIS
+    - 경계도
+    - 시도
+    - 시군구
+
+toc: true
+toc-depth: 4
+
+format: 
+    html: 
+        reference-location: margin
+---
+
+V-World(디지털트윈국토) shx 사용한 시도, 시군구, 읍면동 경계도
+
+## 데이터 소스
+
+**다운로드 하려면 회원가입 필요**
+
+[공간정보 다운로드](https://www.vworld.kr/dtmk/dtmk_ntads_s001.do)
+
+대분류: 국토관리 지역개발
+중분류: 경계
+
+:::: {.columns}
+
+::: {.column width="33%"}
+
+[국가기본도_시도구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00012&listPageIndex=1)
+
+:::
+
+::: {.column width=34%}
+
+[국가기본도_시군구구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250122DS00019&listPageIndex=1)
+
+:::
+
+::: {.column width=33%}
+
+[국가기본도_읍면동구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00014&listPageIndex=1)
+
+:::
+
+::::
+
+[자료 갱신일: 2026.11.12.]{.mark}
+
+## 가공 데이터
+
+::: {.callout-note}
+
+## 자료 생성
+
+1. 위 소스에서 다운로드한 데이터를 R의 "sf" 패키지를 사용하여 "Simple Feature (Access)"로 변환 후,
+1. 변환 된 시도 및 시군구 경계 데이터를 리스트(광역시도 이름 사용)로 통합하여 각각 R 데이터 파일로 저장
+
+:::
+
+### 다운로드
+
+::: {.columns}
+
+::: {.column}
+
+[시도 경계도 simple feature 데이터](/GIS/feature_ctprvn.rds.xz){download=""}
+
+:::
+
+::: {.column}
+
+[시군구 경계도 simple feature 데이터](/GIS/feature_signgu.rds.xz){download=""}
+
+:::
+
+:::
+
+### 테이블 구조
+
+```{r}
+#| label: table-spec
+#| echo: false
+library(tibble)
+
+column_id <-
+  tibble(
+         code = c("nf_id", "adzone_se", "leglcd_se",
+                  "adzone_nm", "obchg_dt", "mesrmth_se",
+                  "rsreg_at", "mnent_nm", "dbreg_dt",
+                  "geometry"),
+         desc = c("고유식별자 아이디", "행정구역 구분", "법정동코드",
+                  "행정구역 명칭", "객체변동 일시", "수정측량방법",
+                  "성과등록 일시", "제작업체 명", "데이터베이스등록일시",
+                  "((지오메트리 객체))"))
+adzone_se <-
+  tibble(code = sprintf("ADD%03d", 1:11),
+         desc = c("특별시", "광역시", "도", "특별자치도", "특별자치시",
+                  "시", "군", "구", "읍", "면", "법정동"))
+```
+
+:::: {.columns}
+
+::: {.column width=45%}
+
+```{r}
+#| label: table-colspec
+#| echo: false
+knitr::kable(column_id, caption = "column description")
+```
+
+:::
+
+:::  {.column width=10%}
+
+:::
+
+::: {.column width=45%}
+
+```{r}
+#| label: table-adzone-se
+#| echo: false
+knitr::kable(adzone_se, caption = "adzone_se description")
+```
+
+:::
+
+::::
+
+### 데이터 사용
+
+#### 초광역권(5극) 및 3특
+
+| 권역명       | 포함 지역            | 주요 특징                     |
+| --------- | ---------------- | ------------------------- |
+| 수도권       | 서울특별시, 인천직할시, 경기도       | 인구·경제·첨단산업 중심지            |
+| 동남권 (부울경) | 부산직할시, 울산직할시, 경상남도       | 조선·해양·기계·자동차 등 제조 및 물류 거점 |
+| 대경권       | 대구직할시, 경상북도       | 로봇·미래차·소재부품 및 AI 제조 혁신 거점 |
+| 중부권 (충청권) | 대전직할시, 세종특별자치도, 충청북도, 충청남도   | 과학기술 R&D·행정수도·바이오·반도체 벨트  |
+| 호남권[^1]      | 전남광주통합특별시 | AI·에너지 신산업·모빌리티 및 농생명 거점  |
+
+[^1]: 지리적 구분에서는 전북특별자치도 포함
+\
+
+> **3특**: 제주특별자치도, 강원특별자치도, 전북특별자치도
+
+```{r}
+#| label: whole-country
+#| message: false
+#| code-fold: true
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(sf)
+
+country <- read_rds("GIS/feature_ctprvn.rds.xz") |>
+  bind_rows() |>
+  st_simplify(dTolerance = 10) |>
+  group_by(adzone_nm) |>
+  summarise() |>
+  mutate(`권역` = case_when(
+    adzone_nm %in% c("서울특별시", "인천광역시", "경기도") ~ "수도권",
+    adzone_nm %in% c("부산광역시", "울산광역시", "경상남도") ~ "동남권",
+    adzone_nm %in% c("대구광역시", "경상북도") ~ "대경권",
+    adzone_nm %in% c("대전광역시", "세종특별자치시", "충청북도", "충청남도") ~ "중부권",
+    adzone_nm %in% c("전남광주통합특별시") ~ "호남권",
+    TRUE ~ "자치도"
+  ))
+
+if (Sys.info()[["sysname"]] == "Darwin") {
+  theme_set(theme_gray(base_family = "Apple SD 산돌고딕 Neo"))
+}
+
+ggplot(data = country) + geom_sf(aes(fill = `권역`)) +
+  scale_fill_viridis_d(breaks = c("수도권", "동남권", "대경권", "중부권", "호남권", "자치도"),
+                       option = "D", alpha = 0.2) +
+  geom_sf_text(aes(label = adzone_nm), size = 2) +
+  labs(title = "초광역권(5극) 및 자치도(3특)", x = NULL, Y = NULL) +
+  theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
+```
