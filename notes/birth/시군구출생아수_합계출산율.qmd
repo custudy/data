@@ -1,0 +1,217 @@
+---
+title: 출생아수 및 합계출산율
+author: KOSIS
+date: 2026-12-24
+
+toc: true
+toc-depth: 4
+---
+
+KOSIS 시군구별 출생아수 및 합계출산율, 년자료(2000년 ~ 2025년)
+
+## 데이터 소스
+
+인구 - 인구동향조사 - 출생
+
+[시군구/출생아수, 합계출산율 (년 2000~2025)](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3)
+
+```{r}
+#| label: quicklook
+#| collapse: true
+#| code-fold: true
+#| code-summary: xlsx 파일 구조 훑어 보기
+library(readxl)
+
+# 소스 데이터 파일
+s_ptn <- "DT_1B81A23_.*\\.xlsx$"
+list.files(pattern = s_ptn, recursive = TRUE)
+
+# 데이터 구조 살펴 보기
+read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
+          .name_repair = "minimal") |>
+  head()
+read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
+          .name_repair = "minimal") |>
+  tail()
+```
+
+## 가공 데이터
+
+```{r}
+#| label: save-data
+#| message: false
+#| echo: false
+library(readxl)
+library(dplyr)
+library(stringr)
+library(tidyr)
+library(readr)
+
+s_ptn <- "DT_1B81A23_.*\\.xlsx$"
+f_name <- list.files(pattern = s_ptn, recursive = TRUE)
+
+df <-
+  read_xlsx(f_name, col_names = FALSE,
+            col_types = c("text", rep("numeric", 52)),
+            na = c("", "-"),
+            skip = 2, .name_repair = "unique_quiet") |>
+  mutate(`...1` = str_trim(`...1`))
+
+years <- as.character(rep(2000:2025, each = 2))
+items <- rep(c("출생아수", "합계출산율"), 26)
+
+names(df) <- c("ctprvn", paste(years, items, sep = "_"))
+
+df <- df |>
+  mutate(code = str_extract(ctprvn, "^\\d+"),
+         `시군구` = str_trim(str_remove(ctprvn, "^\\d+")),
+         .after = ctprvn) |>
+  pivot_longer(cols = ends_with(c("출생아수", "합계출산율")),
+               names_to = c("년도", ".value"), names_sep = "_")
+
+write_rds(df, "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz", compress = "gz")
+```
+
+[시군구별_출생아수_함계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
+
+### 데이터 사용
+
+#### 출생아수 및 합계출산율
+
+```{r}
+#| label: data-ctprvn
+#| message: false
+#| echo: false
+library(readr)
+library(dplyr)
+library(DT2)
+
+f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+df <- read_rds(f_name) |>
+  select(-ctprvn)
+
+lang_ko <- list(
+  search = "검색(필터): ",
+  lengthMenu = "_MENU_ 행씩 보기",
+  info = "_START_ ~ _END_ 행 / _TOTAL_ 행",
+  infoEmpty = "0 - 0 / 0",
+  infoFiltered = "(총 _MAX_ 행)",
+  searchPlaceholder = "찾을 내용 ..."
+)
+
+opts <-
+  list(
+    columns = names(df),
+    layout = list(
+      topStart = NULL, TopEnd = NULL,
+      top = list("search", "pageLength"),
+      bottomStart = NULL, bottomEnd = NULL,
+      bottom = list("paging", "info")
+    )
+  ) |>
+  dt2_language(lang_list = lang_ko) |>
+  dt2_use_buttons(
+    buttons = c("csv", "excel"),
+    position = "topEnd"
+  )
+
+dt2(df, options = opts)
+```
+
+## 통계표 메타자료
+
+○ 통계표ID : DT_1B81A23\
+○ 통계표명 : 시군구/출생아수, 합계출산율\
+○ 출처 : KOSIS(「인구동향조사」, 국가데이터처), 2026.12.25 00:35\
+○ 단위 : 명, 가임여자 1명당 명\
+○ 주석\
+ ■ 통계표\
+  ○ 한국행정구역분류코드 개정에 따라 '23년 군지역 코드 변경 적용('26.8.)\
+     - (26.8월 이전) 시계열 자료 조회시 군지역은 변경전(~'22년), 변경후('23년~) 모두 선택\
+     - (26.8월 이후 변경) 개정코드(군지역 뒤 세자리+200) 기준으로 과거시점(~'22년) 자료 소급 적용\
+  ○ 행정구역명(변경전) 구분 표기 및 전체행정구역 선택 조회 시, 조회한 시점에 해당하는 행정구역만\   
+      조회되도록 변경('26.8.)\
+ ■ 항목 > 출생아수\
+  출생아 수 잠정자료는 반올림하여 백단위로 제공함
+
+::: {.columns}
+
+::: {.column width=47%}
+
+```
+ ■ 시군구별 > 미추홀구
+  2018.07.01 남구가 미추홀구로 명칭 변경
+ ■ 시군구별 > 세종특별자치시
+  2012.7.1. 세종특별자치시 신설(충남 연기군 폐지)
+ ■ 시군구별 > 원미구
+  2016.07.04 부천시 일반구 폐지
+  2024.01.01 부천시 구설치(원미구, 소사구, 오정구)
+ ■ 시군구별 > 소사구
+  2016.07.04 부천시 일반구 폐지
+  2024.01.01 부천시 구설치(원미구, 소사구, 오정구)
+ ■ 시군구별 > 오정구
+  2016.07.04 부천시 일반구 폐지
+  2024.01.01 부천시 구설치(원미구, 소사구, 오정구)
+ ■ 시군구별 > 일산동구
+  2005.05.16 일산구가 일산동구, 일산서구로 분구
+ ■ 시군구별 > 일산서구
+  2005.05.16 일산구가 일산동구, 일산서구로 분구
+ ■ 시군구별 > 화성시
+  2001.03.21 화성군이 화성시로 승격
+ ■ 시군구별 > 광주시
+  2001.03.21 광주군이 광주시로 승격
+ ■ 시군구별 > 양주시
+  2003.10.19 양주군이 양주시로 승격
+ ■ 시군구별 > 포천시
+  2003.10.19 포천군이 포천시로 승격
+ ■ 시군구별 > 여주시
+  2013.09.23. 여주군이 여주시로 승격
+ ■ 시군구별 > 강원특별자치도
+  2023.6.11. '강원도' -> '강원특별자치도'로 명칭변경
+```
+
+:::
+
+::: {.column width=6%}
+
+```
+```
+
+:::
+
+::: {.column width=47%}
+
+```
+ ■ 시군구별 > 청주시
+  2014.07.01 청주시와 청원군을 청주시로 통합
+ ■ 시군구별 > 상당구
+  2014.07.01 청주시와 청원군을 청주시로 통합
+ ■ 시군구별 > 서원구
+  2014.07.01 청주시와 청원군을 청주시로 통합
+ ■ 시군구별 > 흥덕구
+  2014.07.01 청주시와 청원군을 청주시로 통합
+ ■ 시군구별 > 청원구
+  2014.07.01 청주시와 청원군을 청주시로 통합
+ ■ 시군구별 > 계룡시
+  2003.09.19 계룡출장소가 계룡시로 승격
+ ■ 시군구별 > 당진시
+  2012.01.01 당진군이 당진시로 승격
+ ■ 시군구별 > 전북특별자치도
+  2024.1.18. '전라북도' -> '전북특별자치도'로 명칭변경
+ ■ 시군구별 > 창원시
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+ ■ 시군구별 > 의창구
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+ ■ 시군구별 > 성산구
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+ ■ 시군구별 > 마산합포구
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+ ■ 시군구별 > 마산회원구
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+ ■ 시군구별 > 진해구
+  2010.07.01 창원, 마산, 진해시를 통합창원시로 통합
+```
+
+:::
+
+:::

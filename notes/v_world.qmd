@@ -1,6 +1,6 @@
 ---
 title: 국가기본도 경계
-author: Wintree
+author: V-World
 date: 2026-12-15
 categories:
     - GIS
@@ -179,6 +179,6 @@ ggplot(data = country) + geom_sf(aes(fill = `권역`)) +
   scale_fill_viridis_d(breaks = c("수도권", "동남권", "대경권", "중부권", "호남권", "자치도"),
                        option = "D", alpha = 0.2) +
   geom_sf_text(aes(label = adzone_nm), size = 2) +
-  labs(title = "초광역권(5극) 및 자치도(3특)", x = NULL, Y = NULL) +
+  labs(title = "초광역권(5극) 및 자치도(3특)", x = NULL, y = NULL) +
   theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
 ```
