@@ -17,7 +17,8 @@ website:
       - href: https://www.custudy.org
         text: Home
     right:
-      - index.qmd
+      - href: index.qmd
+        text: Data
 #      - href: https://news.custudy.org
 #        text: "News Letters"
 #      - href: https://pubs.custudy.org 

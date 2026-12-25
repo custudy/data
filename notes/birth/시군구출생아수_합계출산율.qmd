@@ -2,7 +2,11 @@
 title: 출생아수 및 합계출산율
 author: KOSIS
 date: 2026-12-24
-
+categories:
+  - 출생아수
+  - 합계출산율
+  - KOSIS
+  - 시군구
 toc: true
 toc-depth: 4
 ---
@@ -10,8 +14,6 @@ toc-depth: 4
 KOSIS 시군구별 출생아수 및 합계출산율, 년자료(2000년 ~ 2025년)
 
 ## 데이터
-
-### 다운로드
 
 ```{r}
 #| label: save-data
@@ -21,11 +23,16 @@ library(readxl)
 library(dplyr)
 library(stringr)
 library(tidyr)
+library(purrr)
 library(readr)
 
+# 읽어 올 데이터 파일
 s_ptn <- "DT_1B81A23_.*\\.xlsx$"
 f_name <- list.files(pattern = s_ptn, recursive = TRUE)
+# 저장할 데이터 파일 이름
+d_file <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
 
+# 파일에서 데이터 프레임(wide) 생성
 df <-
   read_xlsx(f_name, col_names = FALSE,
             col_types = c("text", rep("numeric", 52)),
@@ -36,21 +43,101 @@ df <-
 years <- as.character(rep(2000:2025, each = 2))
 items <- rep(c("출생아수", "합계출산율"), 26)
 
-names(df) <- c("ctprvn", paste(years, items, sep = "_"))
-
+names(df) <- c("cd_nm", paste(years, items, sep = "_"))
 df <- df |>
-  mutate(code = str_extract(ctprvn, "^\\d+"),
-         `시군구` = str_trim(str_remove(ctprvn, "^\\d+")),
-         .after = ctprvn) |>
-  pivot_longer(cols = ends_with(c("출생아수", "합계출산율")),
-               names_to = c("년도", ".value"), names_sep = "_")
+  mutate(code = str_extract(cd_nm, "^\\d+"),
+         name = str_trim(str_remove(cd_nm, "^\\d+")),
+         .after = cd_nm)
 
-write_rds(df, "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz", compress = "gz")
+# 시도 및 시군구 코드 데이터 프레임
+code_ctprvn <- df |>
+  filter(str_length(code) == 2) |>
+  select(cd_nm:name) |>
+  mutate(cd_ctprvn = code, nm_ctprvn = name)
+code_signgu <- df |>
+  filter(str_length(code) == 5) |>
+  select(cd_nm:name) |>
+  mutate(cd_signgu = code, nm_signgu = name)
+
+# 시도 데이터 프레임(long)
+df_ctprvn <- df |>
+  filter(str_length(code) == 2) |>
+  rename(cd_ctprvn = code, nm_ctprvn = name) |>
+  pivot_longer(cols = ends_with(c("출생아수", "합계출산율")),
+               names_to = c("년도", ".value"), names_sep = "_") |>
+  select(-cd_nm)
+
+# 시군구 데이터 프레임(long)
+df_signgu <- df |>
+  filter(str_length(code) == 5) |>
+  rename(cd_signgu = code, nm_signgu = name) |>
+  pivot_longer(cols = ends_with(c("출생아수", "합계출산율")),
+               names_to = c("년도", ".value"), names_sep = "_") |>
+  select(-cd_nm)
+
+# 시도 데이터 리스트로 분리
+ctprvn <- code_ctprvn$cd_ctprvn |>
+  map(\(x) {
+    df_ctprvn |> filter(cd_ctprvn == x)
+  }) |>
+  set_names(code_ctprvn$nm_ctprvn)
+
+# 시군구 데이터 리스트로 분리
+signgu <- code_ctprvn$cd_ctprvn |>
+  map(\(x) {
+    df_signgu |> filter(str_sub(cd_signgu, 1, 2) == x)
+  }) |>
+  set_names(code_ctprvn$nm_ctprvn)
+signgu$`전국` <- NULL
+
+# 데이터 파일로 저장할 리스트 생성
+meta <- list(
+  title = "시도/시군구 출생아수 및 합계출산율",
+  source = "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3",
+  author = "Wintree",
+  date = "2026-12-24"
+)
+df_list <- list(meta = meta, `시도데이터` = ctprvn, `시군구데이터` = signgu)
+
+# 데이터 파일 저장
+write_rds(df_list, d_file, compress = "gz")
 ```
 
-[시군구별_출생아수_함계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
+::: {.callout-note}
 
-### 훑어보기
+## 자료 생성
+
+1. 아래 소스에서 다운로드한 데이터에서 시도 합계와 시군구 자료를 따로 추출하여 분리하고,
+1. 메타 데이터를 추가한 뒤 시도 데이터 및 시군구 자료를 시도를 이름으로 갖는 리스트로 저장
+
+:::
+
+```{r}
+#| label: read_data
+#| echo: false
+library(readr)
+
+f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+df_list <- read_rds(f_name)
+```
+
+```{r}
+#| label: view-data
+#| collapse: true
+#| code-fold: true
+#| code-summary: "데이터 파일 구조 보기"
+names(df_list)
+names(df_list$meta)
+df_list$meta
+names(df_list$`시도데이터`)
+names(df_list$`시군구데이터`)
+```
+
+### 다운로드
+
+[시군구별_출생아수_합계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
+
+### 데이터 보기
 
 #### 시도별 합계
 
@@ -65,9 +152,9 @@ library(stringr)
 
 f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
 
-df <- read_rds(f_name) |>
-  select(-ctprvn) |>
-  filter(str_length(code) == 2)
+df_list <- read_rds(f_name)
+df <- df_list$시도데이터 |>
+  bind_rows()
 
 names(df) <- c("코드", "시도", "년도", "출생아수", "합계출산율")
 
@@ -95,7 +182,7 @@ opts <-
     buttons = c("csv", "excel"),
     position = "topEnd"
   ) |>
-  dt2_format_number("출생아수", thousand = ",") |>
+  dt2_format_number("출생아수", thousands = ",") |>
   dt2_format_number("합계출산율", digits = 3)
 
 dt2(df, options = opts)
@@ -114,10 +201,8 @@ library(stringr)
 
 f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
 
-df <- read_rds(f_name) |>
-  select(-ctprvn) |>
-  filter(str_length(code) == 5) |>
-  filter(str_sub(code, 1, 2) == "11")
+df_list <- read_rds(f_name)
+df <- df_list$시군구데이터$서울특별시
 
 names(df) <- c("코드", "시군구", "년도", "출생아수", "합계출산율")
 
@@ -145,7 +230,7 @@ opts <-
     buttons = c("csv", "excel"),
     position = "topEnd"
   ) |>
-  dt2_format_number("출생아수", thousand = ",") |>
+  dt2_format_number("출생아수", thousands = ",") |>
   dt2_format_number("합계출산율", digits = 3)
 
 dt2(df, options = opts)
