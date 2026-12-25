@@ -18,40 +18,7 @@ format:
 
 V-World(디지털트윈국토) shx 사용한 시도, 시군구, 읍면동 경계도
 
-## 데이터 소스
-
-**다운로드 하려면 회원가입 필요**
-
-[공간정보 다운로드](https://www.vworld.kr/dtmk/dtmk_ntads_s001.do)
-
-대분류: 국토관리 지역개발
-중분류: 경계
-
-:::: {.columns}
-
-::: {.column width="33%"}
-
-[국가기본도_시도구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00012&listPageIndex=1)
-
-:::
-
-::: {.column width=34%}
-
-[국가기본도_시군구구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250122DS00019&listPageIndex=1)
-
-:::
-
-::: {.column width=33%}
-
-[국가기본도_읍면동구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00014&listPageIndex=1)
-
-:::
-
-::::
-
-[자료 갱신일: 2026.11.12.]{.mark}
-
-## 가공 데이터
+## 데이터
 
 ::: {.callout-note}
 
@@ -182,3 +149,36 @@ ggplot(data = country) + geom_sf(aes(fill = `권역`)) +
   labs(title = "초광역권(5극) 및 자치도(3특)", x = NULL, y = NULL) +
   theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
 ```
+
+## 데이터 소스
+
+**다운로드 하려면 회원가입 필요**
+
+[공간정보 다운로드](https://www.vworld.kr/dtmk/dtmk_ntads_s001.do)
+
+대분류: 국토관리 지역개발
+중분류: 경계
+
+:::: {.columns}
+
+::: {.column width="33%"}
+
+[국가기본도_시도구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00012&listPageIndex=1)
+
+:::
+
+::: {.column width=34%}
+
+[국가기본도_시군구구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250122DS00019&listPageIndex=1)
+
+:::
+
+::: {.column width=33%}
+
+[국가기본도_읍면동구역경계](https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?searchKeyword=&searchSvcCde=&searchOrganization=&searchBrmCode=&searchTagList=&searchFrm=&pageIndex=1&gidmCd=01&gidsCd=0102&sortType=00&svcCde=MK&dsId=20250121DS00014&listPageIndex=1)
+
+:::
+
+::::
+
+[자료 갱신일: 2026.11.12.]{.mark}

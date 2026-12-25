@@ -9,33 +9,9 @@ toc-depth: 4
 
 KOSIS 시군구별 출생아수 및 합계출산율, 년자료(2000년 ~ 2025년)
 
-## 데이터 소스
+## 데이터
 
-인구 - 인구동향조사 - 출생
-
-[시군구/출생아수, 합계출산율 (년 2000~2025)](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3)
-
-```{r}
-#| label: quicklook
-#| collapse: true
-#| code-fold: true
-#| code-summary: xlsx 파일 구조 훑어 보기
-library(readxl)
-
-# 소스 데이터 파일
-s_ptn <- "DT_1B81A23_.*\\.xlsx$"
-list.files(pattern = s_ptn, recursive = TRUE)
-
-# 데이터 구조 살펴 보기
-read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
-          .name_repair = "minimal") |>
-  head()
-read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
-          .name_repair = "minimal") |>
-  tail()
-```
-
-## 가공 데이터
+### 다운로드
 
 ```{r}
 #| label: save-data
@@ -74,9 +50,9 @@ write_rds(df, "FILES/시군구별_출생아수_함계출산율_년자료_2000-20
 
 [시군구별_출생아수_함계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
 
-### 데이터 사용
+### 훑어보기
 
-#### 출생아수 및 합계출산율
+#### 시도별 합계
 
 ```{r}
 #| label: data-ctprvn
@@ -85,10 +61,15 @@ write_rds(df, "FILES/시군구별_출생아수_함계출산율_년자료_2000-20
 library(readr)
 library(dplyr)
 library(DT2)
+library(stringr)
 
 f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+
 df <- read_rds(f_name) |>
-  select(-ctprvn)
+  select(-ctprvn) |>
+  filter(str_length(code) == 2)
+
+names(df) <- c("코드", "시도", "년도", "출생아수", "합계출산율")
 
 lang_ko <- list(
   search = "검색(필터): ",
@@ -113,12 +94,92 @@ opts <-
   dt2_use_buttons(
     buttons = c("csv", "excel"),
     position = "topEnd"
-  )
+  ) |>
+  dt2_format_number("출생아수", thousand = ",") |>
+  dt2_format_number("합계출산율", digits = 3)
 
 dt2(df, options = opts)
 ```
 
-## 통계표 메타자료
+#### 서울특별시 시군구
+
+```{r}
+#| label: data-signgu
+#| message: false
+#| echo: false
+library(readr)
+library(dplyr)
+library(DT2)
+library(stringr)
+
+f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+
+df <- read_rds(f_name) |>
+  select(-ctprvn) |>
+  filter(str_length(code) == 5) |>
+  filter(str_sub(code, 1, 2) == "11")
+
+names(df) <- c("코드", "시군구", "년도", "출생아수", "합계출산율")
+
+lang_ko <- list(
+  search = "검색(필터): ",
+  lengthMenu = "_MENU_ 행씩 보기",
+  info = "_START_ ~ _END_ 행 / _TOTAL_ 행",
+  infoEmpty = "0 - 0 / 0",
+  infoFiltered = "(총 _MAX_ 행)",
+  searchPlaceholder = "찾을 내용 ..."
+)
+
+opts <-
+  list(
+    columns = names(df),
+    layout = list(
+      topStart = NULL, TopEnd = NULL,
+      top = list("search", "pageLength"),
+      bottomStart = NULL, bottomEnd = NULL,
+      bottom = list("paging", "info")
+    )
+  ) |>
+  dt2_language(lang_list = lang_ko) |>
+  dt2_use_buttons(
+    buttons = c("csv", "excel"),
+    position = "topEnd"
+  ) |>
+  dt2_format_number("출생아수", thousand = ",") |>
+  dt2_format_number("합계출산율", digits = 3)
+
+dt2(df, options = opts)
+```
+
+## 데이터 소스
+
+**통계포털(KOSIS)**
+
+인구 - 인구동향조사 - 출생
+
+[시군구/출생아수, 합계출산율 (년 2000~2025)](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3)
+
+```{r}
+#| label: quicklook
+#| collapse: true
+#| code-fold: true
+#| code-summary: xlsx 파일 구조 훑어 보기
+library(readxl)
+
+# 소스 데이터 파일
+s_ptn <- "DT_1B81A23_.*\\.xlsx$"
+list.files(pattern = s_ptn, recursive = TRUE)
+
+# 데이터 구조 살펴 보기
+read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
+          .name_repair = "minimal") |>
+  head()
+read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
+          .name_repair = "minimal") |>
+  tail()
+```
+
+### 통계표 메타자료
 
 ○ 통계표ID : DT_1B81A23\
 ○ 통계표명 : 시군구/출생아수, 합계출산율\
