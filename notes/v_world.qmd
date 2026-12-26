@@ -1,7 +1,7 @@
 ---
 title: 국가기본도 경계
 author: V-World
-date: 2026-12-15
+date: 2026-11-12
 categories:
     - GIS
     - 경계도
@@ -125,7 +125,7 @@ knitr::kable(adzone_se, caption = "adzone_se description")
 | 수도권       | 서울특별시, 인천직할시, 경기도       | 인구·경제·첨단산업 중심지            |
 | 동남권 (부울경) | 부산직할시, 울산직할시, 경상남도       | 조선·해양·기계·자동차 등 제조 및 물류 거점 |
 | 대경권       | 대구직할시, 경상북도       | 로봇·미래차·소재부품 및 AI 제조 혁신 거점 |
-| 중부권 (충청권) | 대전직할시, 세종특별자치도, 충청북도, 충청남도   | 과학기술 R&D·행정수도·바이오·반도체 벨트  |
+| 중부권 (충청권) | 대전직할시, 세종특별자치시, 충청북도, 충청남도   | 과학기술 R&D·행정수도·바이오·반도체 벨트  |
 | 호남권[^1]      | 전남광주통합특별시 | AI·에너지 신산업·모빌리티 및 농생명 거점  |
 
 [^1]: 지리적 구분에서는 전북특별자치도 포함
@@ -144,14 +144,15 @@ library(sf)
 
 country <- read_rds("GIS/feature_ctprvn.rds.xz") |>
   bind_rows() |>
-  st_simplify(dTolerance = 10) |>
+  st_simplify(preserveTopology = TRUE, dTolerance = 10) |>
   group_by(adzone_nm) |>
   summarise() |>
   mutate(`권역` = case_when(
     adzone_nm %in% c("서울특별시", "인천광역시", "경기도") ~ "수도권",
     adzone_nm %in% c("부산광역시", "울산광역시", "경상남도") ~ "동남권",
     adzone_nm %in% c("대구광역시", "경상북도") ~ "대경권",
-    adzone_nm %in% c("대전광역시", "세종특별자치시", "충청북도", "충청남도") ~ "중부권",
+    adzone_nm %in% c("대전광역시", "세종특별자치시", "충청북도",
+                     "충청남도") ~ "중부권",
     adzone_nm %in% c("전남광주통합특별시") ~ "호남권",
     TRUE ~ "자치도"
   ))
@@ -161,10 +162,61 @@ if (Sys.info()[["sysname"]] == "Darwin") {
 }
 
 ggplot(data = country) + geom_sf(aes(fill = `권역`)) +
-  scale_fill_viridis_d(breaks = c("수도권", "동남권", "대경권", "중부권", "호남권", "자치도"),
+  scale_fill_viridis_d(breaks = c("수도권", "동남권", "대경권", "중부권",
+                                  "호남권", "자치도"),
                        option = "D", alpha = 0.2) +
   geom_sf_text(aes(label = adzone_nm), size = 2) +
   labs(title = "초광역권(5극) 및 자치도(3특)", x = NULL, y = NULL) +
+  theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
+```
+
+#### 서울특별시 권역생활권
+
+[서울도시공간포털 - 서울생활권계획](https://urban.seoul.go.kr/view/html/PMNU3040000001)
+
+| 권역생활권 | 자치구 | 특징·역할 |
+| ------ | -------------- | -------------- |
+| 도심권 | 종로구, 중구, 용산구 | 지역연계 강화 및 특화산업 육성을 통한 창조문화거점 구축 |
+| 동북권 | 성동구, 광진구, 동대문구, 중랑구, 성북구, 강북구, 도봉구, 노원구 | 신성장·교통경제거점으로서의 도약을 통한 균형발전 도모 |
+| 서북권 | 은평구, 서대문구, 마포구 | 지역연계 강화 및 특화산업 육성을 통한 찬조문화거점 구축 |
+| 서남권 | 강서구, 양천구, 영등포구, 구로구, 금천구, 관악구, 동작구 | 교육·문화 자원을 기반으로 신산업 기반 혁신 |
+| 동남권 | 서초구, 강남구, 송파구, 강동구 | 글로벌 경쟁력 강화 및 기존 주거지의 계획적 관리 도모 |
+
+```{r}
+#| label: seoul-regions
+#| message: false
+#| code-fold: true
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(sf)
+
+df_list <- read_rds("GIS/feature_signgu.rds.xz")
+seoul <- df_list$`서울`
+
+seoul <- seoul |>
+  group_by(adzone_nm) |>
+  summarise() |>
+  mutate(`권역` = case_when(
+    adzone_nm %in% c("종로구", "중구", "용산구") ~ "도심권",
+    adzone_nm %in% c("성동구", "광진구", "동대문구", "중랑구",
+                     "성북구", "강북구", "도봉구", "노원구") ~ "동북권",
+    adzone_nm %in% c("은평구", "서대문구", "마포구") ~ "서북권",
+    adzone_nm %in% c("강서구", "양천구", "영등포구", "구로구", "금천구",
+                     "관악구", "동작구") ~ "서남권",
+    adzone_nm %in% c("서초구", "강남구", "송파구", "강동구") ~ "동남권"
+  ))
+
+if (Sys.info()[["sysname"]] == "Darwin") {
+  theme_set(theme_gray(base_family = "Apple SD 산돌고딕 Neo"))
+}
+
+ggplot(data = seoul) + geom_sf(aes(fill = `권역`)) +
+  scale_fill_viridis_d(breaks = c("도심권", "동북권", "서북권", "서남권",
+                                  "동남권"),
+                       option = "D", alpha = 0.2) +
+  geom_sf_text(aes(label = adzone_nm), size = 2) +
+  labs(title = "권역생활권", x = NULL, y = NULL) +
   theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: 출생아수 및 합계출산율
 author: KOSIS
-date: 2026-12-24
+date: 2026-08-26
 categories:
   - 출생아수
   - 합계출산율
@@ -93,7 +93,8 @@ signgu$`전국` <- NULL
 # 데이터 파일로 저장할 리스트 생성
 meta <- list(
   title = "시도/시군구 출생아수 및 합계출산율",
-  source = "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3",
+  source = "국가통계포털(KOSIS)",
+  link = "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3",
   author = "Wintree",
   date = "2026-12-24"
 )
@@ -361,3 +362,5 @@ read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
 :::
 
 :::
+
+[자료 갱신일: 2026.08.26.]{.mark}

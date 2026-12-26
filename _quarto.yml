@@ -57,8 +57,8 @@ format:
   html:
     respect-user-color-scheme: true
     theme:
-      light: [cosmo, cus-light.scss]
-      dark: [cosmo, cus-dark.scss]
+      light: flatly
+      dark: cyborg
     stype: styles.css
     date-format: "YYYY년 MM월 DD일"
 
