@@ -96,6 +96,7 @@ meta <- list(
   source = "국가통계포털(KOSIS)",
   link = "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3",
   author = "Wintree",
+  email = "wintree.p@gmail.com",
   date = "2026-12-24"
 )
 df_list <- list(meta = meta, `시도` = ctprvn, `시군구` = signgu)
@@ -129,15 +130,17 @@ df_m <- bind_cols(
   tibble(name = names(df_list$meta)),
   tibble(value = paste(df_list[[1]]))
 )
-knitr::kable(df_m, caption = "메타값 참조: df_list\\$meta\\$name")
+knitr::kable(df_m, caption = "메타값 참조: df_list$meta$name") |>
+  kableExtra::column_spec(2, width_min = "6em")
 
 df_d <- bind_rows(
-  tibble(`행정구역구분` = "시도",
+  tibble(`구분` = "시도",
          `시도명` = paste(names(df_list$`시도`), collapse = ", ")),
-  tibble(`행정구역구분` = "시군구",
+  tibble(`구분` = "시군구",
          `시도명` = paste(names(df_list$`시군구`), collapse = ", "))
 )
-knitr::kable(df_d, caption = "데이터 참조: df_list\\$구분\\$시도명")
+knitr::kable(df_d, caption = "데이터 참조: df_list$구분$시도명") |>
+  kableExtra::column_spec(1, width_min = "4em")
 ```
 
 ### 다운로드
@@ -182,9 +185,14 @@ opts <-
       top = list("search", "pageLength"),
       bottomStart = NULL, bottomEnd = NULL,
       bottom = list("paging", "info")
+    ),
+    search = list(
+      regex = TRUE,
+      smart = FALSE
     )
   ) |>
   dt2_length_menu(c(5, 10, 25)) |>
+  dt2_order(c("년도", "asc")) |>
   dt2_language(lang_list = lang_ko) |>
   dt2_use_buttons(
     buttons = c("csv", "excel"),
@@ -231,9 +239,15 @@ opts <-
       top = list("search", "pageLength"),
       bottomStart = NULL, bottomEnd = NULL,
       bottom = list("paging", "info")
+    ),
+    search = list(
+      search = "종로구|중구",
+      regex = TRUE,
+      smart = FALSE
     )
   ) |>
   dt2_length_menu(c(5, 10, 25)) |>
+  dt2_order(c("년도", "desc")) |>
   dt2_language(lang_list = lang_ko) |>
   dt2_use_buttons(
     buttons = c("csv", "excel"),
@@ -269,9 +283,9 @@ df <- read_xlsx(f_name, col_names = FALSE, .name_repair = "unique_quiet") |>
 
 names(df) <-
   c("시도 및 시군구",
-    "첫번째 데이터1", "첫번째 데이터2",
-    "두번째 데이터1", "두번째 데이터2",
-    "마지막 데이터1", "마지막 데이터2")
+    "최초년도 항목1", "최초년도 항목2",
+    "둘째년도 항목1", "둘째년도 항목2",
+    "최종년도 항목1", "최종년도 항목2")
 
 bind_rows(slice_head(df, n = 5),
           tibble::tibble_row(`시도 및 시군구` = "..... 중략 ....."),
