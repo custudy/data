@@ -6,6 +6,7 @@ categories:
   - 출생아수
   - 합계출산율
   - KOSIS
+  - 시도
   - 시군구
 toc: true
 toc-depth: 4
@@ -13,7 +14,42 @@ toc-depth: 4
 
 KOSIS 시군구별 출생아수 및 합계출산율, 년자료(2000년 ~ 2025년)
 
-## 데이터
+[저자에게 피드백 보내기]{.mark}
+
+::: {.columns}
+
+::: {.column width=33%}
+
+[자료 오류 신고](mailto:wintree.p@gmail.com?subject=출생아수%20및%20합계출산율%20자료%20오류%20신고)
+
+:::
+
+::: {.column width=34%}
+
+[다른 자료 추가](mailto:wintree.p@gmail.com?subject=출생아수%20및%20합계출산율%20외%20추가%20자료%20요청)
+
+:::
+
+::: {.column width=33%}
+
+[기타 의견 제안](mailto:wintree.p@gmail.com?subject=출생아수%20및%20합계출산율%20기타%20의견%20제안)
+
+:::
+
+:::
+
+\
+
+## 가공 데이터
+
+::: {.callout-note}
+
+## 자료 생성
+
+1. 아래 소스에서 다운로드한 데이터에서 시도 합계와 시군구 자료를 따로 추출하여 분리하고,
+1. 메타 데이터를 추가한 뒤 시도 데이터 및 시군구 자료를 시도를 이름으로 갖는 리스트로 저장
+
+:::
 
 ```{r}
 #| label: save-data
@@ -105,14 +141,9 @@ df_list <- list(meta = meta, `시도` = ctprvn, `시군구` = signgu)
 write_rds(df_list, d_file, compress = "gz")
 ```
 
-::: {.callout-note}
+### 다운로드
 
-## 자료 생성
-
-1. 아래 소스에서 다운로드한 데이터에서 시도 합계와 시군구 자료를 따로 추출하여 분리하고,
-1. 메타 데이터를 추가한 뒤 시도 데이터 및 시군구 자료를 시도를 이름으로 갖는 리스트로 저장
-
-:::
+[시군구별_출생아수_합계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
 
 ### 리스트 구조
 
@@ -142,10 +173,6 @@ df_d <- bind_rows(
 knitr::kable(df_d, caption = "데이터 참조: df_list$구분$시도명") |>
   kableExtra::column_spec(1, width_min = "4em")
 ```
-
-### 다운로드
-
-[시군구별_출생아수_합계출산율_년자료_2000-2025](/FILES/%EC%8B%9C%EA%B5%B0%EA%B5%AC%EB%B3%84_%EC%B6%9C%EC%83%9D%EC%95%84%EC%88%98_%ED%95%A8%EA%B3%84%EC%B6%9C%EC%82%B0%EC%9C%A8_%EB%85%84%EC%9E%90%EB%A3%8C_2000-2025.rds.gz){download=""}
 
 ### 데이터 보기
 
@@ -259,7 +286,7 @@ opts <-
 dt2(df, options = opts)
 ```
 
-## 데이터 소스
+## 소스 데이터
 
 **통계포털(KOSIS)**
 
@@ -267,7 +294,7 @@ dt2(df, options = opts)
 
 [시군구/출생아수, 합계출산율 (년 2000~2025)](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3)
 
-### 데이터 미리보기
+### 데이터 구조
 
 ```{r}
 #| label: view-source
@@ -391,4 +418,4 @@ bind_rows(slice_head(df, n = 5),
 
 :::
 
-[자료 갱신일: 2026.08.26.]{.mark}
+[원본 자료 갱신일: 2026.08.26.]{.mark}

@@ -18,7 +18,34 @@ format:
 
 V-World(디지털트윈국토) shx 사용한 시도, 시군구, 읍면동 경계도
 
-## 데이터
+
+[저자에게 피드백 보내기]{.mark}
+
+::: {.columns}
+
+::: {.column width=33%}
+
+[자료 오류 신고](mailto:wintree.p@gmail.com?subject=국가기본도%20경계%20오류%20신고)
+
+:::
+
+::: {.column width=34%}
+
+[다른 자료 추가](mailto:wintree.p@gmail.com?subject=국가기본도%20경계%20추가%20자료%20요청)
+
+:::
+
+::: {.column width=33%}
+
+[기타 의견 제안](mailto:wintree.p@gmail.com?subject=국가기본도%20경계%20기타%20의견%20제안)
+
+:::
+
+:::
+
+\
+
+## 가공 데이터
 
 ::: {.callout-note}
 
@@ -28,24 +55,6 @@ V-World(디지털트윈국토) shx 사용한 시도, 시군구, 읍면동 경계
 1. 변환 된 시도 및 시군구 경계 데이터를 리스트(광역시도 이름 사용)로 통합하여 각각 R 데이터 파일로 저장
 
 :::
-
-```{r}
-#| label: read_data
-#| echo: false
-library(readr)
-
-f_name <- "GIS/feature_ctprvn.rds.xz"
-df_list <- read_rds(f_name)
-```
-
-```{r}
-#| label: view-data
-#| collapse: true
-#| code-fold: true
-#| code-summary: "데이터 파일 구조 보기"
-names(df_list)
-names(df_list$`서울`)
-```
 
 ### 다운로드
 
@@ -66,6 +75,22 @@ names(df_list$`서울`)
 :::
 
 ### 테이블 구조
+
+```{r}
+#| label: read_data
+#| echo: false
+s_ctprvn <- readr::read_rds("GIS/feature_ctprvn.rds.xz")
+s_signgu <- readr::read_rds("GIS/feature_signgu.rds.xz")
+
+dplyr::bind_rows(
+  tibble::tibble_row(`구분` = "시군구 경계도",
+                     name = paste(names(s_ctprvn), collapse = ", ")),
+  tibble::tibble_row(`구분` = "시도 경계도",
+                     name = paste(names(s_signgu), collapse = ", "))
+) |>
+  knitr::kable(caption = "테이블 참조: df_list$name") |>
+  kableExtra::column_spec(1, width_min = "8em")
+```
 
 ```{r}
 #| label: table-spec
@@ -137,6 +162,7 @@ knitr::kable(adzone_se, caption = "adzone_se description")
 #| label: whole-country
 #| message: false
 #| code-fold: true
+#| fig-align: center
 library(dplyr)
 library(readr)
 library(ggplot2)
@@ -186,6 +212,7 @@ ggplot(data = country) + geom_sf(aes(fill = `권역`)) +
 #| label: seoul-regions
 #| message: false
 #| code-fold: true
+#| fig-align: center
 library(dplyr)
 library(readr)
 library(ggplot2)
@@ -220,9 +247,9 @@ ggplot(data = seoul) + geom_sf(aes(fill = `권역`)) +
   theme(plot.title = element_text(size = 20, margin = margin(b = 15)))
 ```
 
-## 데이터 소스
+## 소스 데이터
 
-**다운로드 하려면 회원가입 필요**
+**V-World(디지털트윈국토)에서 다운로드 하려면 회원가입 필요**
 
 [공간정보 다운로드](https://www.vworld.kr/dtmk/dtmk_ntads_s001.do)
 
@@ -251,4 +278,4 @@ ggplot(data = seoul) + geom_sf(aes(fill = `권역`)) +
 
 ::::
 
-[자료 갱신일: 2026.11.12.]{.mark}
+[원본 자료 갱신일: 2026.11.12.]{.mark}
