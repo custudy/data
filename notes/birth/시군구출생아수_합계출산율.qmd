@@ -30,7 +30,7 @@ library(readr)
 s_ptn <- "DT_1B81A23_.*\\.xlsx$"
 f_name <- list.files(pattern = s_ptn, recursive = TRUE)
 # 저장할 데이터 파일 이름
-d_file <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+d_file <- "FILES/시군구별_출생아수_합계출산율_년자료_2000-2025.rds.gz"
 
 # 파일에서 데이터 프레임(wide) 생성
 df <-
@@ -98,7 +98,7 @@ meta <- list(
   author = "Wintree",
   date = "2026-12-24"
 )
-df_list <- list(meta = meta, `시도데이터` = ctprvn, `시군구데이터` = signgu)
+df_list <- list(meta = meta, `시도` = ctprvn, `시군구` = signgu)
 
 # 데이터 파일 저장
 write_rds(df_list, d_file, compress = "gz")
@@ -113,25 +113,31 @@ write_rds(df_list, d_file, compress = "gz")
 
 :::
 
-```{r}
-#| label: read_data
-#| echo: false
-library(readr)
-
-f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
-df_list <- read_rds(f_name)
-```
+### 리스트 구조
 
 ```{r}
 #| label: view-data
-#| collapse: true
-#| code-fold: true
-#| code-summary: "데이터 파일 구조 보기"
-names(df_list)
-names(df_list$meta)
-df_list$meta
-names(df_list$`시도데이터`)
-names(df_list$`시군구데이터`)
+#| echo: false
+library(readr)
+library(dplyr)
+library(tibble)
+
+f_name <- "FILES/시군구별_출생아수_합계출산율_년자료_2000-2025.rds.gz"
+df_list <- read_rds(f_name)
+
+df_m <- bind_cols(
+  tibble(name = names(df_list$meta)),
+  tibble(value = paste(df_list[[1]]))
+)
+knitr::kable(df_m, caption = "메타값 참조: df_list\\$meta\\$name")
+
+df_d <- bind_rows(
+  tibble(`행정구역구분` = "시도",
+         `시도명` = paste(names(df_list$`시도`), collapse = ", ")),
+  tibble(`행정구역구분` = "시군구",
+         `시도명` = paste(names(df_list$`시군구`), collapse = ", "))
+)
+knitr::kable(df_d, caption = "데이터 참조: df_list\\$구분\\$시도명")
 ```
 
 ### 다운로드
@@ -151,10 +157,10 @@ library(dplyr)
 library(DT2)
 library(stringr)
 
-f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+f_name <- "FILES/시군구별_출생아수_합계출산율_년자료_2000-2025.rds.gz"
 
 df_list <- read_rds(f_name)
-df <- df_list$시도데이터 |>
+df <- df_list$`시도` |>
   bind_rows()
 
 names(df) <- c("코드", "시도", "년도", "출생아수", "합계출산율")
@@ -178,6 +184,7 @@ opts <-
       bottom = list("paging", "info")
     )
   ) |>
+  dt2_length_menu(c(5, 10, 25)) |>
   dt2_language(lang_list = lang_ko) |>
   dt2_use_buttons(
     buttons = c("csv", "excel"),
@@ -200,10 +207,10 @@ library(dplyr)
 library(DT2)
 library(stringr)
 
-f_name <- "FILES/시군구별_출생아수_함계출산율_년자료_2000-2025.rds.gz"
+f_name <- "FILES/시군구별_출생아수_합계출산율_년자료_2000-2025.rds.gz"
 
 df_list <- read_rds(f_name)
-df <- df_list$시군구데이터$서울특별시
+df <- df_list$`시군구`$`서울특별시`
 
 names(df) <- c("코드", "시군구", "년도", "출생아수", "합계출산율")
 
@@ -226,6 +233,7 @@ opts <-
       bottom = list("paging", "info")
     )
   ) |>
+  dt2_length_menu(c(5, 10, 25)) |>
   dt2_language(lang_list = lang_ko) |>
   dt2_use_buttons(
     buttons = c("csv", "excel"),
@@ -245,24 +253,30 @@ dt2(df, options = opts)
 
 [시군구/출생아수, 합계출산율 (년 2000~2025)](https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A23&conn_path=I3)
 
+### 데이터 미리보기
+
 ```{r}
-#| label: quicklook
-#| collapse: true
-#| code-fold: true
-#| code-summary: xlsx 파일 구조 훑어 보기
+#| label: view-source
+#| echo: false
 library(readxl)
+library(dplyr)
 
-# 소스 데이터 파일
 s_ptn <- "DT_1B81A23_.*\\.xlsx$"
-list.files(pattern = s_ptn, recursive = TRUE)
+f_name <- list.files(pattern = s_ptn, recursive = TRUE)
 
-# 데이터 구조 살펴 보기
-read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
-          .name_repair = "minimal") |>
-  head()
-read_xlsx(list.files(pattern = s_ptn, recursive = TRUE),
-          .name_repair = "minimal") |>
-  tail()
+df <- read_xlsx(f_name, col_names = FALSE, .name_repair = "unique_quiet") |>
+  select(`...1`:`...5`, last_col(1), last_col())
+
+names(df) <-
+  c("시도 및 시군구",
+    "첫번째 데이터1", "첫번째 데이터2",
+    "두번째 데이터1", "두번째 데이터2",
+    "마지막 데이터1", "마지막 데이터2")
+
+bind_rows(slice_head(df, n = 5),
+          tibble::tibble_row(`시도 및 시군구` = "..... 중략 ....."),
+          slice_tail(df, n = 3)) |>
+  knitr::kable(align = c("l", rep("r", 6)))
 ```
 
 ### 통계표 메타자료
